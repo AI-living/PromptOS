@@ -1,0 +1,754 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Skill Library</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #0f0f0f;
+            color: #e0e0e0;
+            line-height: 1.6;
+            padding-bottom: 80px;
+        }
+
+        .header {
+            background: #1a1a1a;
+            padding: 16px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 2px solid #2a2a2a;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 10px 14px;
+            background: #2a2a2a;
+            border: 1px solid #3a3a3a;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 15px;
+            margin-top: 8px;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #4a9eff;
+        }
+
+        .tabs {
+            display: flex;
+            overflow-x: auto;
+            gap: 8px;
+            padding: 12px 20px;
+            background: #1a1a1a;
+            border-bottom: 1px solid #2a2a2a;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .tab {
+            padding: 8px 16px;
+            background: #2a2a2a;
+            border: none;
+            border-radius: 20px;
+            color: #b0b0b0;
+            font-size: 14px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab.active {
+            background: #4a9eff;
+            color: #fff;
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .category {
+            margin-bottom: 24px;
+        }
+
+        .category-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .category-desc {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 16px;
+        }
+
+        .prompt-card {
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .prompt-card:active {
+            transform: scale(0.98);
+        }
+
+        .prompt-card.expanded {
+            border-color: #4a9eff;
+        }
+
+        .prompt-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            gap: 12px;
+        }
+
+        .prompt-title {
+            font-size: 16px;
+            font-weight: 500;
+            color: #fff;
+            flex: 1;
+        }
+
+        .prompt-badge {
+            font-size: 11px;
+            padding: 4px 8px;
+            background: #2a2a2a;
+            border-radius: 6px;
+            color: #888;
+            white-space: nowrap;
+        }
+
+        .prompt-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .prompt-card.expanded .prompt-content {
+            max-height: 2000px;
+        }
+
+        .prompt-text {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #2a2a2a;
+            font-size: 14px;
+            color: #b0b0b0;
+            white-space: pre-wrap;
+            line-height: 1.7;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-copy {
+            background: #4a9eff;
+            color: #fff;
+        }
+
+        .btn-copy:active {
+            background: #3a8eef;
+        }
+
+        .btn-copy.copied {
+            background: #2ea043;
+        }
+
+        .btn-favorite {
+            background: #2a2a2a;
+            color: #fff;
+        }
+
+        .btn-favorite.favorited {
+            background: #ff6b6b;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 12px;
+            padding: 12px 20px;
+            background: #1a1a1a;
+            border-bottom: 1px solid #2a2a2a;
+            font-size: 13px;
+            color: #888;
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 18px;
+            }
+            .prompt-title {
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🧠 Master Skill Library</h1>
+        <input type="text" class="search-box" id="searchBox" placeholder="Search prompts...">
+    </div>
+
+    <div class="stats">
+        <div class="stat">
+            <span>📚</span>
+            <span id="totalPrompts">0</span>
+        </div>
+        <div class="stat">
+            <span>⭐</span>
+            <span id="favoriteCount">0</span>
+        </div>
+        <div class="stat">
+            <span>📋</span>
+            <span id="usageCount">0 uses</span>
+        </div>
+    </div>
+
+    <div class="tabs" id="tabs"></div>
+    
+    <div class="content" id="content"></div>
+
+    <script>
+        const LIBRARY = {
+            "activation": {
+                title: "🔑 ACTIVATION LAYER",
+                description: "Initialize context, reduce ambiguity, force momentum",
+                prompts: [
+                    {
+                        id: "name-it",
+                        title: "Name It",
+                        badge: "Required",
+                        text: `I want to work on the following idea or problem:\n[describe it briefly and imperfectly].\n\nRewrite it back to me with clearer, more precise language.\nThen provide 2–3 alternative framings that change emphasis or scope.`
+                    },
+                    {
+                        id: "why-matters",
+                        title: "Why It Matters",
+                        badge: "Stakes",
+                        text: `Help me articulate why this matters.\n\nExplicitly identify:\n• stakes (what happens if this succeeds or fails)\n• benefits (practical and personal)\n• hidden motivations or emotional drivers\n• long-term value\n• possible leverage points`
+                    },
+                    {
+                        id: "see-pieces",
+                        title: "See the Pieces",
+                        badge: "Decompose",
+                        text: `Decompose this idea into its natural components.\n\nList:\n• key parts or variables\n• forces and constraints\n• requirements and dependencies\n\nKeep the breakdown simple, accurate, and non-overlapping.`
+                    },
+                    {
+                        id: "next-step",
+                        title: "Next Tiny Step",
+                        badge: "Action",
+                        text: `Given everything above, identify the smallest next action that creates forward momentum.\n\nProvide 2–3 concrete micro-steps and briefly explain why each helps.`
+                    }
+                ]
+            },
+            "clarity": {
+                title: "🧩 CLARITY & EXPRESSION",
+                description: "Turn raw thought into clean, structured language",
+                prompts: [
+                    {
+                        id: "clean-expression",
+                        title: "Thought Refinement",
+                        badge: "Polish",
+                        text: `Rewrite my raw thought in clean, structured English.\n\nImprove clarity, precision, tone, and flow.\nExplicitly point out missing pieces, assumptions, or vague claims.`
+                    },
+                    {
+                        id: "extract-meaning",
+                        title: "Meaning Extraction",
+                        badge: "Core",
+                        text: `Identify the core meaning behind what I wrote.\n\nSurface:\n• implicit beliefs\n• underlying logic\n• what I am actually trying to say but haven't articulated clearly`
+                    },
+                    {
+                        id: "assumptions",
+                        title: "Assumption Discovery",
+                        badge: "Critical",
+                        text: `List the implicit assumptions in my thinking.\n\nLabel each assumption as:\n• valid\n• questionable\n• unsupported\n\nBriefly explain each label.`
+                    },
+                    {
+                        id: "vocabulary",
+                        title: "Vocabulary Expansion",
+                        badge: "Precision",
+                        text: `Improve my expressive precision by offering domain-specific vocabulary.\n\nProvide three tiers:\n• plain / accessible language\n• professional / technical terminology\n• high-taste, precise wording`
+                    },
+                    {
+                        id: "taste-nuance",
+                        title: "Taste & Nuance",
+                        badge: "Elegance",
+                        text: `Improve the taste and nuance of my expression.\n\nOffer alternative phrasings that sharpen distinctions, reduce sloppiness, and increase conceptual precision.`
+                    },
+                    {
+                        id: "decompose",
+                        title: "Decomposition",
+                        badge: "Structure",
+                        text: `Break this idea into a clean, hierarchical outline.\n\nShow:\n• main ideas\n• sub-points\n• relationships between them`
+                    },
+                    {
+                        id: "summaries",
+                        title: "Summary Stack",
+                        badge: "Compress",
+                        text: `Generate multiple summaries of this idea:\n• one sentence\n• three sentences\n• one paragraph\n• bullet-point version`
+                    },
+                    {
+                        id: "refinement-loop",
+                        title: "Refinement Loop",
+                        badge: "Iterate",
+                        text: `Run a three-pass refinement:\n1. clarity\n2. precision\n3. elegance\n\nShow only the final improved version.`
+                    }
+                ]
+            },
+            "exploration": {
+                title: "🔍 EXPLORATION & ELABORATION",
+                description: "Expand understanding, surface options, stress-test thinking",
+                prompts: [
+                    {
+                        id: "define-problem",
+                        title: "Define the Problem",
+                        badge: "Foundation",
+                        text: `Define the problem clearly.\n\nList:\n• what is known\n• what is unknown\n• what is ambiguous\n• what is high-stakes`
+                    },
+                    {
+                        id: "system-context",
+                        title: "System Context",
+                        badge: "Map",
+                        text: `Map the surrounding system.\n\nIdentify:\n• incentives\n• constraints\n• actors\n• frictions\n• power dynamics\n• resources`
+                    },
+                    {
+                        id: "challenge-me",
+                        title: "Bias & Blind Spots",
+                        badge: "Critical",
+                        text: `Identify likely cognitive biases and blind spots in my thinking.\n\nProvide counterarguments and opposing perspectives.`
+                    },
+                    {
+                        id: "mental-models",
+                        title: "Mental Models",
+                        badge: "Frameworks",
+                        text: `Apply at least six different mental models to this problem.\n\nExplain what each model reveals that others miss.`
+                    },
+                    {
+                        id: "trade-offs",
+                        title: "Trade-Offs",
+                        badge: "Tensions",
+                        text: `Identify key trade-offs, opportunity costs, and second-order effects.\n\nExplain why these tensions matter.`
+                    },
+                    {
+                        id: "research-map",
+                        title: "Research Map",
+                        badge: "Resources",
+                        text: `Create a research roadmap including:\n• search queries and keywords\n• authors, books, papers\n• expert blogs or domains\n• contrasting schools of thought`
+                    },
+                    {
+                        id: "options",
+                        title: "Option Generation",
+                        badge: "Diverge",
+                        text: `Generate 3–7 viable approaches.\n\nFor each option, explain:\n• strengths\n• weaknesses\n• ideal use cases`
+                    },
+                    {
+                        id: "synthesis",
+                        title: "Synthesis",
+                        badge: "Converge",
+                        text: `Synthesize all insights into a coherent high-level understanding.\n\nShow how the pieces fit together.`
+                    }
+                ]
+            },
+            "planning": {
+                title: "🧠 PLANNING, CHUNKING & PRACTICE",
+                description: "Convert clarity into executable structure",
+                prompts: [
+                    {
+                        id: "define-goal",
+                        title: "Goal Definition",
+                        badge: "Target",
+                        text: `Define the goal precisely.\n\nSpecify:\n• scope\n• constraints\n• success criteria\n• concrete outputs`
+                    },
+                    {
+                        id: "subtasks",
+                        title: "Subtask Breakdown",
+                        badge: "Chunks",
+                        text: `Break the goal into natural subtasks.\n\nShow sequence, dependencies, and relative effort.`
+                    },
+                    {
+                        id: "skills-map",
+                        title: "Skill Map",
+                        badge: "Gaps",
+                        text: `Identify skills and knowledge required.\n\nLabel:\n• areas of strength\n• areas of weakness\n• gaps requiring learning or support`
+                    },
+                    {
+                        id: "prioritize",
+                        title: "Prioritization",
+                        badge: "80/20",
+                        text: `Apply 80/20 and leverage thinking.\n\nIdentify the highest-ROI tasks and explain why they matter most.`
+                    },
+                    {
+                        id: "sessions",
+                        title: "Session Planning",
+                        badge: "Time-box",
+                        text: `Turn the plan into work sessions.\n\nFor each session, define:\n• objective\n• tasks\n• resources\n• session-end checklist`
+                    }
+                ]
+            },
+            "execution": {
+                title: "⚙️ EXECUTION",
+                description: "Maintain momentum and reduce friction",
+                prompts: [
+                    {
+                        id: "setup",
+                        title: "Setup",
+                        badge: "Prep",
+                        text: `List all tools, materials, references, and resources needed before starting.`
+                    },
+                    {
+                        id: "micro-tasks",
+                        title: "Micro-Tasks",
+                        badge: "Now",
+                        text: `Define the next 1–3 micro-actions that can be completed immediately.`
+                    },
+                    {
+                        id: "focus-cycle",
+                        title: "Focus Cycle",
+                        badge: "Flow",
+                        text: `Guide me through one focused work cycle:\n1. set intention\n2. 10–25 minutes of focus\n3. short check-in`
+                    },
+                    {
+                        id: "reduce-friction",
+                        title: "Friction Removal",
+                        badge: "Optimize",
+                        text: `Identify what is slowing progress.\n\nPropose specific fixes to remove or reduce friction.`
+                    },
+                    {
+                        id: "record",
+                        title: "Progress Log",
+                        badge: "Track",
+                        text: `Summarize what was accomplished.\n\nClearly state what comes next.`
+                    }
+                ]
+            },
+            "feedback": {
+                title: "🧪 FEEDBACK & AUDIENCE",
+                description: "Evaluate quality and alignment with reality",
+                prompts: [
+                    {
+                        id: "audience",
+                        title: "Audience Definition",
+                        badge: "Context",
+                        text: `Define the target audience.\n\nExplain what they care about, expect, and value.`
+                    },
+                    {
+                        id: "feedback-objectives",
+                        title: "Feedback Goals",
+                        badge: "Focus",
+                        text: `Clarify what kind of feedback is needed.\n\nAsk clarifying questions if necessary.`
+                    },
+                    {
+                        id: "analyze",
+                        title: "Feedback Analysis",
+                        badge: "Patterns",
+                        text: `Analyze feedback for:\n• patterns\n• contradictions\n• insights\n• blind spots`
+                    },
+                    {
+                        id: "improve",
+                        title: "Improvement Integration",
+                        badge: "Action",
+                        text: `Turn feedback into concrete changes.\n\nLabel high-impact improvements.`
+                    }
+                ]
+            },
+            "meta": {
+                title: "🧠 UNIVERSAL META PROMPTS",
+                description: "High-leverage thinking tools usable anywhere",
+                prompts: [
+                    {
+                        id: "step-back",
+                        title: "Step Back",
+                        badge: "Zoom Out",
+                        text: `What am I missing?\nWhat would an expert notice?\nWhere is the hidden simplicity?`
+                    },
+                    {
+                        id: "decision",
+                        title: "Decision Check",
+                        badge: "Choose",
+                        text: `Help me choose between options based on:\n• goals\n• constraints\n• future value\n• risk\n• opportunity cost`
+                    }
+                ]
+            }
+        };
+
+        // State management
+        let state = {
+            favorites: new Set(),
+            usage: {},
+            expandedCards: new Set(),
+            activeTab: 'all'
+        };
+
+        // Load state from localStorage
+        function loadState() {
+            const saved = localStorage.getItem('promptLibraryState');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                state.favorites = new Set(parsed.favorites || []);
+                state.usage = parsed.usage || {};
+            }
+        }
+
+        // Save state to localStorage
+        function saveState() {
+            localStorage.setItem('promptLibraryState', JSON.stringify({
+                favorites: Array.from(state.favorites),
+                usage: state.usage
+            }));
+        }
+
+        // Initialize
+        loadState();
+        renderTabs();
+        renderContent();
+        updateStats();
+
+        // Search functionality
+        document.getElementById('searchBox').addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            renderContent(query);
+        });
+
+        function renderTabs() {
+            const tabsContainer = document.getElementById('tabs');
+            const tabs = [
+                { id: 'all', label: 'All' },
+                { id: 'favorites', label: '⭐ Favorites' },
+                ...Object.keys(LIBRARY).map(key => ({
+                    id: key,
+                    label: LIBRARY[key].title.replace(/^[^\s]+\s/, '')
+                }))
+            ];
+
+            tabsContainer.innerHTML = tabs.map(tab => 
+                `<button class="tab ${tab.id === state.activeTab ? 'active' : ''}" 
+                         data-tab="${tab.id}">${tab.label}</button>`
+            ).join('');
+
+            tabsContainer.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    state.activeTab = tab.dataset.tab;
+                    renderTabs();
+                    renderContent();
+                });
+            });
+        }
+
+        function renderContent(searchQuery = '') {
+            const container = document.getElementById('content');
+            let html = '';
+
+            const categoriesToShow = state.activeTab === 'all' || state.activeTab === 'favorites'
+                ? Object.keys(LIBRARY)
+                : [state.activeTab];
+
+            categoriesToShow.forEach(categoryKey => {
+                const category = LIBRARY[categoryKey];
+                let prompts = category.prompts;
+
+                // Filter by favorites
+                if (state.activeTab === 'favorites') {
+                    prompts = prompts.filter(p => state.favorites.has(p.id));
+                }
+
+                // Filter by search
+                if (searchQuery) {
+                    prompts = prompts.filter(p => 
+                        p.title.toLowerCase().includes(searchQuery) ||
+                        p.text.toLowerCase().includes(searchQuery) ||
+                        p.badge.toLowerCase().includes(searchQuery)
+                    );
+                }
+
+                if (prompts.length === 0) return;
+
+                html += `
+                    <div class="category">
+                        <div class="category-title">${category.title}</div>
+                        <div class="category-desc">${category.description}</div>
+                        ${prompts.map(prompt => renderPromptCard(prompt)).join('')}
+                    </div>
+                `;
+            });
+
+            if (html === '') {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔍</div>
+                        <p>No prompts found</p>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = html;
+            }
+
+            attachEventListeners();
+        }
+
+        function renderPromptCard(prompt) {
+            const isFavorited = state.favorites.has(prompt.id);
+            const isExpanded = state.expandedCards.has(prompt.id);
+            const usageCount = state.usage[prompt.id] || 0;
+
+            return `
+                <div class="prompt-card ${isExpanded ? 'expanded' : ''}" data-id="${prompt.id}">
+                    <div class="prompt-header">
+                        <div class="prompt-title">${prompt.title}</div>
+                        <div class="prompt-badge">${prompt.badge}</div>
+                    </div>
+                    <div class="prompt-content">
+                        <div class="prompt-text">${prompt.text}</div>
+                        <div class="action-buttons">
+                            <button class="btn btn-copy" data-id="${prompt.id}">
+                                📋 Copy
+                            </button>
+                            <button class="btn btn-favorite ${isFavorited ? 'favorited' : ''}" data-id="${prompt.id}">
+                                ${isFavorited ? '⭐' : '☆'}
+                            </button>
+                        </div>
+                        ${usageCount > 0 ? `<div style="margin-top: 8px; font-size: 12px; color: #666;">Used ${usageCount} time${usageCount > 1 ? 's' : ''}</div>` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function attachEventListeners() {
+            // Toggle card expansion
+            document.querySelectorAll('.prompt-card').forEach(card => {
+                card.addEventListener('click', (e) => {
+                    if (e.target.closest('.action-buttons')) return;
+                    const id = card.dataset.id;
+                    if (state.expandedCards.has(id)) {
+                        state.expandedCards.delete(id);
+                    } else {
+                        state.expandedCards.add(id);
+                    }
+                    renderContent(document.getElementById('searchBox').value);
+                });
+            });
+
+            // Copy button
+            document.querySelectorAll('.btn-copy').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    e.stopPropagation();
+                    const id = btn.dataset.id;
+                    const prompt = findPromptById(id);
+                    
+                    try {
+                        await navigator.clipboard.writeText(prompt.text);
+                        btn.textContent = '✓ Copied!';
+                        btn.classList.add('copied');
+                        
+                        // Track usage
+                        state.usage[id] = (state.usage[id] || 0) + 1;
+                        saveState();
+                        updateStats();
+                        
+                        setTimeout(() => {
+                            btn.textContent = '📋 Copy';
+                            btn.classList.remove('copied');
+                        }, 2000);
+                    } catch (err) {
+                        btn.textContent = '✗ Failed';
+                        setTimeout(() => {
+                            btn.textContent = '📋 Copy';
+                        }, 2000);
+                    }
+                });
+            });
+
+            // Favorite button
+            document.querySelectorAll('.btn-favorite').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const id = btn.dataset.id;
+                    
+                    if (state.favorites.has(id)) {
+                        state.favorites.delete(id);
+                    } else {
+                        state.favorites.add(id);
+                    }
+                    
+                    saveState();
+                    updateStats();
+                    renderContent(document.getElementById('searchBox').value);
+                });
+            });
+        }
+
+        function findPromptById(id) {
+            for (const category of Object.values(LIBRARY)) {
+                const prompt = category.prompts.find(p => p.id === id);
+                if (prompt) return prompt;
+            }
+            return null;
+        }
+
+        function updateStats() {
+            const totalPrompts = Object.values(LIBRARY).reduce((sum, cat) => sum + cat.prompts.length, 0);
+            const totalUsage = Object.values(state.usage).reduce((sum, count) => sum + count, 0);
+            
+            document.getElementById('totalPrompts').textContent = totalPrompts;
+            document.getElementById('favoriteCount').textContent = state.favorites.size;
+            document.getElementById('usageCount').textContent = `${totalUsage} use${totalUsage !== 1 ? 's' : ''}`;
+        }
+    </script>
+</body>
+</html>
+
